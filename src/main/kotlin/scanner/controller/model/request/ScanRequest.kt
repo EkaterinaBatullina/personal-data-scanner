@@ -1,4 +1,4 @@
-package scanner.controller.model
+package scanner.controller.model.request
 
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern

@@ -2,67 +2,56 @@ package scanner.fetcher
 
 import org.jsoup.Jsoup
 import org.springframework.stereotype.Component
+import scanner.model.CrawledPage
 import scanner.validator.UrlValidator
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
-/*
-   Выбранный тех лимит загрузки страницы - 2 мб
-   (дабы предотвратить загрузку огромного документа)
-*/
+/**
+ * Выбранный технический лимит загрузки страницы — 2 МБ.
+ */
 private const val MAX_RESPONSE_SIZE = 2 * 1024 * 1024
-/*
-   Выбранный тех лимит перенаправлений - 5
-   (дабы сервер не зациклил)
-*/
+
+/**
+ * Максимальное количество перенаправлений — 5.
+ */
 private const val MAX_REDIRECTS = 5
+
 private const val CONNECT_TIMEOUT_SECONDS = 5L
 private const val REQUEST_TIMEOUT_SECONDS = 10L
+
 private const val USER_AGENT_HEADER = "User-Agent"
 private const val USER_AGENT = "PersonalDataScanner/1.0"
 private const val ACCEPT_HEADER = "Accept"
 private const val HTML_MEDIA_TYPE = "text/html"
 private const val LOCATION_HEADER = "Location"
 private const val CONTENT_TYPE_HEADER = "Content-Type"
-private const val SUCCESS_STATUS_MIN = 200
-private const val SUCCESS_STATUS_MAX = 299
 private const val CONTENT_LENGTH_HEADER = "Content-Length"
 
-/*
-   Обрабатываем конкретные статусы,
-   предполагающие переход по другому адресу
-*/
+private const val SUCCESS_STATUS_MIN = 200
+private const val SUCCESS_STATUS_MAX = 299
+
+/**
+ * HTTP-статусы, предполагающие перенаправление.
+ */
 private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
 
 @Component
 class HtmlFetcher(
     private val urlValidator: UrlValidator,
-) {
+) : PageFetcher {
 
     private val httpClient = HttpClient.newBuilder()
-        /*
-           Лимит по установлению соединения с сервером
-        */
         .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
-        /*
-           Запрещаем автоматический переход,
-           самостоятельно решаем, что делать с полученным ответом
-        */
         .followRedirects(HttpClient.Redirect.NEVER)
         .build()
 
-    fun fetch(url: String): String {
-        /*
-            Проверяет структуру и допустимость URL
-         */
+    override fun fetch(url: String): CrawledPage {
         var currentUri = urlValidator.validate(url)
 
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
-            /*
-                Проверяет IP-адреса, соответствующие его хосту.
-            */
             urlValidator.validateHost(currentUri)
 
             val request = HttpRequest.newBuilder()
@@ -85,9 +74,7 @@ class HtmlFetcher(
                     if (redirectCount == MAX_REDIRECTS) {
                         throw IllegalStateException("Too many redirects")
                     }
-                    /*
-                        Location - куда необходимо перенаправить запрос
-                    */
+
                     val location = response.headers()
                         .firstValue(LOCATION_HEADER)
                         .orElseThrow {
@@ -95,10 +82,6 @@ class HtmlFetcher(
                         }
 
                     currentUri = urlValidator.validate(
-                        /*
-                            resolve - формируем полноценный юрл
-                            если Location относительный
-                        */
                         currentUri.resolve(location).toString()
                     )
 
@@ -113,9 +96,6 @@ class HtmlFetcher(
                     .firstValue(CONTENT_TYPE_HEADER)
                     .orElse("")
 
-                /*
-                    не обрабатываем условную картинку
-                */
                 val mediaType = contentType.substringBefore(';').trim()
 
                 if (!mediaType.equals(HTML_MEDIA_TYPE, ignoreCase = true)) {
@@ -136,11 +116,16 @@ class HtmlFetcher(
                     throw IllegalStateException("Response is too large")
                 }
 
-                return Jsoup.parse(
+                val html = Jsoup.parse(
                     bytes.inputStream(),
                     null,
                     currentUri.toString()
                 ).outerHtml()
+
+                return CrawledPage(
+                    url = currentUri,
+                    html = html
+                )
             }
         }
 

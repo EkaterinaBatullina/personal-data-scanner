@@ -1,13 +1,25 @@
 package scanner.service
 
 import org.springframework.stereotype.Service
-import scanner.fetcher.HtmlFetcher
+import scanner.controller.model.response.CrawledPageResponse
+import scanner.controller.model.response.ScanResponse
+import scanner.crawler.SiteCrawler
 
 @Service
 class ScanService(
-    private val fetcher: HtmlFetcher,
+    private val siteCrawler: SiteCrawler,
 ) {
-    fun scan(url: String): String {
-        return fetcher.fetch(url)
+
+    fun scan(url: String): ScanResponse {
+        val crawledPages = siteCrawler.crawl(url)
+
+        return ScanResponse(
+            pages = crawledPages.map { page ->
+                CrawledPageResponse(
+                    url = page.url,
+                    html = page.html
+                )
+            }
+        )
     }
 }
