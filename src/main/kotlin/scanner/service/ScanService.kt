@@ -4,22 +4,24 @@ import org.springframework.stereotype.Service
 import scanner.controller.model.response.CrawledPageResponse
 import scanner.controller.model.response.ScanResponse
 import scanner.crawler.SiteCrawler
+import scanner.validator.UrlValidator
 
 @Service
 class ScanService(
+    private val urlValidator: UrlValidator,
     private val siteCrawler: SiteCrawler,
 ) {
-
     fun scan(url: String): ScanResponse {
-        val crawledPages = siteCrawler.crawl(url)
+        val uri = urlValidator.validate(url)
+        val crawledPages = siteCrawler.crawl(uri)
 
-        return ScanResponse(
-            pages = crawledPages.map { page ->
-                CrawledPageResponse(
-                    url = page.url,
-                    html = page.html
-                )
-            }
-        )
+        val responsePages = crawledPages.map { page ->
+            CrawledPageResponse(
+                url = page.url,
+                html = page.html
+            )
+        }
+
+        return ScanResponse(pages = responsePages)
     }
 }

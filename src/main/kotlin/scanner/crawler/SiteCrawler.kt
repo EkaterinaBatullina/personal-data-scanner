@@ -1,87 +1,51 @@
 package scanner.crawler
 
-import org.jsoup.Jsoup
 import org.springframework.stereotype.Component
+import scanner.configuration.property.CrawlerProperties
 import scanner.fetcher.PageFetcher
 import scanner.model.CrawledPage
-import scanner.validator.UrlValidator
+import scanner.service.DomService
 import java.net.URI
-
-private const val MAX_PAGES = 100
 
 @Component
 class SiteCrawler(
+    private val crawlerProperties: CrawlerProperties,
     private val htmlFetcher: PageFetcher,
-    private val urlValidator: UrlValidator
+    private val domService: DomService,
 ) {
-
-    fun crawl(startUrl: String): List<CrawledPage> {
-        val startUri = urlValidator.validate(startUrl)
-
+    fun crawl(startUri: URI): List<CrawledPage> {
         val pagesToVisit = ArrayDeque<URI>()
-        val visitedPages = mutableSetOf<URI>()
+        val discoveredPages = mutableSetOf<URI>()
+        /*
+            Ответ - возвращаем список для сохранения очередности обхода
+         */
         val crawledPages = mutableListOf<CrawledPage>()
 
         pagesToVisit.add(startUri)
+        discoveredPages.add(startUri)
 
-        while (pagesToVisit.isNotEmpty() && crawledPages.size < MAX_PAGES) {
+        while (pagesToVisit.isNotEmpty() && crawledPages.size < crawlerProperties.maxPages) {
             val currentUri = pagesToVisit.removeFirst()
 
-            if (!visitedPages.add(currentUri)) {
+            val crawledPage = try {
+                htmlFetcher.fetch(url = currentUri.toString())
+            } catch (e: Exception) {
                 continue
             }
+            crawledPages.add(crawledPage)
 
-            val response = htmlFetcher.fetch(currentUri.toString())
-
-            crawledPages.add(response)
-
-            val document = Jsoup.parse(
-                response.html,
-                response.url.toString()
+            val documentsLinks = domService.getLinks(
+                startUri = startUri,
+                page = crawledPage,
             )
 
-            for (link in document.select("a[href]")) {
-                val linkUri = try {
-                    response.url.resolve(link.attr("href")).normalize()
-                } catch (e: Exception) {
-                    continue
-                }
-
-                if (!isInternalLink(linkUri, startUri)) {
-                    continue
-                }
-
-                val normalizedUri = URI(
-                    linkUri.scheme,
-                    linkUri.authority,
-                    linkUri.path,
-                    linkUri.query,
-                    null
-                )
-
-                if (normalizedUri !in visitedPages &&
-                    normalizedUri !in pagesToVisit
-                ) {
-                    pagesToVisit.add(normalizedUri)
+            for (link in documentsLinks) {
+                if (discoveredPages.add(link)) {
+                    pagesToVisit.add(link)
                 }
             }
         }
 
         return crawledPages
-    }
-
-    private fun isInternalLink(uri: URI, startUri: URI): Boolean {
-        return uri.scheme?.lowercase() in setOf("http", "https") &&
-                uri.host.equals(startUri.host, ignoreCase = true) &&
-                effectivePort(uri) == effectivePort(startUri) &&
-                uri.userInfo == null
-    }
-
-    private fun effectivePort(uri: URI): Int {
-        return when {
-            uri.port != -1 -> uri.port
-            uri.scheme.equals("https", ignoreCase = true) -> 443
-            else -> 80
-        }
     }
 }

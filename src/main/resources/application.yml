@@ -1,0 +1,16 @@
+scanner:
+  crawler:
+    max-pages: 100
+    # 2 МБ в байтах - ограничение на вес загружаемой страницы
+    # CSS, изображения, JavaScript и прочие отдельные ресурсы не загружаем
+    max-response-size: 2097152
+
+resilience4j:
+  retry:
+    instances:
+      pageRetry:
+        maxAttempts: 4
+        waitDuration: 5000ms
+        enableExponentialBackOff: true
+        exponentialBackoffMultiplier: 2
+        maxWaitDuration: 15000ms
