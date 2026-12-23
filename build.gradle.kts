@@ -42,6 +42,7 @@ dependencies {
     implementation("org.jsoup:jsoup:1.17.2")
 
     // Testing
+    testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.kotest:kotest-assertions-core:5.9.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")

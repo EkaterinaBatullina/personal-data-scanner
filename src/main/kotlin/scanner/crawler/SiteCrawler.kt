@@ -5,6 +5,7 @@ import scanner.configuration.property.CrawlerProperties
 import scanner.fetcher.PageFetcher
 import scanner.model.CrawledPage
 import scanner.service.DomService
+import scanner.service.PageService
 import java.net.URI
 
 @Component
@@ -12,6 +13,7 @@ class SiteCrawler(
     private val crawlerProperties: CrawlerProperties,
     private val htmlFetcher: PageFetcher,
     private val domService: DomService,
+    private val pageService: PageService,
 ) {
     fun crawl(startUri: URI): List<CrawledPage> {
         val pagesToVisit = ArrayDeque<URI>()
@@ -32,7 +34,13 @@ class SiteCrawler(
             } catch (e: Exception) {
                 continue
             }
-            crawledPages.add(crawledPage)
+
+            val detections = pageService.getPersonalData(crawledPage.html)
+            val analyzedPage = crawledPage.copy(
+                detections = detections
+            )
+
+            crawledPages.add(analyzedPage)
 
             val documentsLinks = domService.getLinks(
                 startUri = startUri,
