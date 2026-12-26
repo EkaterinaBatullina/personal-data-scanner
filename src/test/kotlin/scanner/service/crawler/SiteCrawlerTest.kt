@@ -7,12 +7,13 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import scanner.configuration.property.CrawlerProperties
+import scanner.model.CrawledPage
+import scanner.model.ExtractedContent
+import scanner.service.DomService
+import scanner.service.PageService
 import scanner.service.detector.model.DetectionResult
 import scanner.service.detector.model.PersonalDataType
 import scanner.service.fetcher.PageFetcher
-import scanner.model.CrawledPage
-import scanner.service.DomService
-import scanner.service.PageService
 import java.net.URI
 
 class SiteCrawlerTest {
@@ -37,6 +38,7 @@ class SiteCrawlerTest {
     fun `should crawl start page`() {
         val startUri = URI("https://example.com")
         val html = "<html><body>Hello world</body></html>"
+        val extractedText = "Hello world"
 
         val crawledPage = CrawledPage(
             url = startUri,
@@ -50,9 +52,10 @@ class SiteCrawlerTest {
 
         every {
             pageService.extractContent(html)
-        } returns mockk {
-            every { detections } returns emptyList()
-        }
+        } returns ExtractedContent(
+            text = extractedText,
+            detections = emptyList(),
+        )
 
         every {
             domService.getLinks(startUri, crawledPage)
@@ -64,6 +67,7 @@ class SiteCrawlerTest {
             shouldHaveSize(1)
             first().url shouldBe startUri
             first().html shouldBe html
+            first().text shouldBe extractedText
             first().detections shouldBe emptyList()
         }
     }
@@ -72,6 +76,7 @@ class SiteCrawlerTest {
     fun `should add detected personal data to crawled page`() {
         val startUri = URI("https://example.com")
         val html = "<html><body>Contact: user@example.com</body></html>"
+        val extractedText = "Contact: user@example.com"
 
         val crawledPage = CrawledPage(
             url = startUri,
@@ -94,9 +99,10 @@ class SiteCrawlerTest {
 
         every {
             pageService.extractContent(html)
-        } returns mockk {
-            every { this@mockk.detections } returns detections
-        }
+        } returns ExtractedContent(
+            text = extractedText,
+            detections = detections,
+        )
 
         every {
             domService.getLinks(startUri, crawledPage)
@@ -106,6 +112,7 @@ class SiteCrawlerTest {
 
         assertSoftly(result) {
             shouldHaveSize(1)
+            first().text shouldBe extractedText
             first().detections shouldBe detections
             first().url shouldBe startUri
             first().html shouldBe html

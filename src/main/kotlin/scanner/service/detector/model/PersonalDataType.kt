@@ -5,4 +5,5 @@ enum class PersonalDataType {
     PHONE,
     SNILS,
     PASSPORT,
+    PERSON_NAME,
 }
