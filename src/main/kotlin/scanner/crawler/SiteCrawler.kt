@@ -35,9 +35,9 @@ class SiteCrawler(
                 continue
             }
 
-            val detections = pageService.getPersonalData(crawledPage.html)
+            val extractContent = pageService.extractContent(crawledPage.html)
             val analyzedPage = crawledPage.copy(
-                detections = detections
+                detections = extractContent.detections
             )
 
             crawledPages.add(analyzedPage)

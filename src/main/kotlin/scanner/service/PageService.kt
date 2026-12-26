@@ -3,14 +3,17 @@ package scanner.service
 import org.jsoup.Jsoup
 import org.springframework.stereotype.Service
 import scanner.detection.PersonalDataDetector
-import scanner.detection.model.DetectionResult
+import scanner.model.ExtractedContent
 
 @Service
 class PageService(
-    private val personalDataDetector: PersonalDataDetector
+    private val personalDataDetector: PersonalDataDetector,
 ) {
-    fun getPersonalData(html: String): List<DetectionResult> {
+    fun extractContent(html: String): ExtractedContent {
         val text = Jsoup.parse(html).text()
-        return personalDataDetector.detect(text)
+        return ExtractedContent(
+            text = text,
+            detections = personalDataDetector.detect(text)
+        )
     }
 }

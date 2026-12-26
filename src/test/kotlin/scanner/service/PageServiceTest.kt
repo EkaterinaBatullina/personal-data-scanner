@@ -1,15 +1,17 @@
 package scanner.service
 
+import io.kotest.assertions.assertSoftly
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import scanner.detection.PersonalDataDetector
 import scanner.detection.model.DetectionResult
 import scanner.detection.model.PersonalDataType
 
 class PageServiceTest {
+
     private val personalDataDetector = mockk<PersonalDataDetector>()
     private val pageService = PageService(personalDataDetector)
 
@@ -36,13 +38,16 @@ class PageServiceTest {
             personalDataDetector.detect("Contact: user@example.com")
         } returns expected
 
-        val result = pageService.getPersonalData(html)
+        val result = pageService.extractContent(html)
 
-        result shouldBe expected
+        assertSoftly(result) {
+            text shouldBe "Contact: user@example.com"
+            detections shouldBe expected
+        }
     }
 
     @Test
-    fun `should return empty list when no personal data found`() {
+    fun `should return empty detections when no personal data found`() {
         val html = """
             <html>
                 <body>
@@ -55,9 +60,12 @@ class PageServiceTest {
             personalDataDetector.detect("Hello world")
         } returns emptyList()
 
-        val result = pageService.getPersonalData(html)
+        val result = pageService.extractContent(html)
 
-        result shouldBe emptyList()
+        assertSoftly(result) {
+            text shouldBe "Hello world"
+            detections.shouldBeEmpty()
+        }
     }
 
     @Test
@@ -73,13 +81,18 @@ class PageServiceTest {
             </html>
         """
 
+        val extractedText = "user@example.com Additional information"
+
         every {
-            personalDataDetector.detect("user@example.com Additional information")
+            personalDataDetector.detect(extractedText)
         } returns emptyList()
 
-        val result = pageService.getPersonalData(html)
+        val result = pageService.extractContent(html)
 
-        result shouldHaveSize 0
+        assertSoftly(result) {
+            text shouldBe extractedText
+            detections.shouldBeEmpty()
+        }
     }
 
     @Test
@@ -93,19 +106,31 @@ class PageServiceTest {
             </html>
         """
 
+        val extractedText = "Contact user@example.com"
+
         every {
-            personalDataDetector.detect("Contact user@example.com")
+            personalDataDetector.detect(extractedText)
         } returns emptyList()
 
-        pageService.getPersonalData(html) shouldBe emptyList()
+        val result = pageService.extractContent(html)
+
+        assertSoftly(result) {
+            text shouldBe extractedText
+            detections.shouldBeEmpty()
+        }
     }
 
     @Test
-    fun `should return empty list for empty html`() {
+    fun `should return empty content for empty html`() {
         every {
             personalDataDetector.detect("")
         } returns emptyList()
 
-        pageService.getPersonalData("") shouldBe emptyList()
+        val result = pageService.extractContent("")
+
+        assertSoftly(result) {
+            text shouldBe ""
+            detections.shouldBeEmpty()
+        }
     }
 }

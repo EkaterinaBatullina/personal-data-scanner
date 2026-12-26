@@ -1,9 +1,10 @@
 package scanner.crawler
 
-import io.mockk.every
-import io.mockk.mockk
+import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import scanner.configuration.property.CrawlerProperties
 import scanner.detection.model.DetectionResult
@@ -48,8 +49,10 @@ class SiteCrawlerTest {
         } returns crawledPage
 
         every {
-            pageService.getPersonalData(html)
-        } returns emptyList()
+            pageService.extractContent(html)
+        } returns mockk {
+            every { detections } returns emptyList()
+        }
 
         every {
             domService.getLinks(startUri, crawledPage)
@@ -57,9 +60,12 @@ class SiteCrawlerTest {
 
         val result = siteCrawler.crawl(startUri)
 
-        result shouldHaveSize 1
-        result.first().url shouldBe startUri
-        result.first().html shouldBe html
+        assertSoftly(result) {
+            shouldHaveSize(1)
+            first().url shouldBe startUri
+            first().html shouldBe html
+            first().detections shouldBe emptyList()
+        }
     }
 
     @Test
@@ -87,8 +93,10 @@ class SiteCrawlerTest {
         } returns crawledPage
 
         every {
-            pageService.getPersonalData(html)
-        } returns detections
+            pageService.extractContent(html)
+        } returns mockk {
+            every { this@mockk.detections } returns detections
+        }
 
         every {
             domService.getLinks(startUri, crawledPage)
@@ -96,7 +104,11 @@ class SiteCrawlerTest {
 
         val result = siteCrawler.crawl(startUri)
 
-        result shouldHaveSize 1
-        result.first().detections shouldBe detections
+        assertSoftly(result) {
+            shouldHaveSize(1)
+            first().detections shouldBe detections
+            first().url shouldBe startUri
+            first().html shouldBe html
+        }
     }
 }

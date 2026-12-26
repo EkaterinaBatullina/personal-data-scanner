@@ -38,6 +38,12 @@ dependencies {
     implementation("io.github.resilience4j:resilience4j-spring-boot3:2.2.0")
     implementation("org.springframework.boot:spring-boot-starter-aop")
 
+    // ML inference
+    implementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+
+    // Hugging Face tokenizer
+    implementation("ai.djl.huggingface:tokenizers:0.39.0")
+
     // HTML parsing
     implementation("org.jsoup:jsoup:1.17.2")
 
