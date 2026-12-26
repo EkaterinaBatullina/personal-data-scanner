@@ -1,4 +1,4 @@
-package scanner.validator
+package scanner.util.validator
 
 import org.springframework.stereotype.Component
 import java.net.URI

@@ -1,7 +1,6 @@
-package scanner.detection
+package scanner.service.detector
 
-import scanner.detection.detector.DataPatternDetector
-import scanner.detection.model.DetectionResult
+import scanner.service.detector.model.DetectionResult
 
 class PersonalDataDetector(
     private val detectors: List<DataPatternDetector>

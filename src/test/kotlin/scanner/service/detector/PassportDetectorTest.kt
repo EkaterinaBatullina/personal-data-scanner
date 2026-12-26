@@ -1,10 +1,11 @@
-package scanner.detection.detector
+package scanner.service.detector
 
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import scanner.detection.model.PersonalDataType
+import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.PassportDetector
 
 class PassportDetectorTest {
 

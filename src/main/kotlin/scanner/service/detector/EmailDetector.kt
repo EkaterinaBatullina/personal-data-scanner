@@ -1,7 +1,7 @@
-package scanner.detection.detector
+package scanner.service.detector
 
-import scanner.detection.model.DetectionResult
-import scanner.detection.model.PersonalDataType
+import scanner.service.detector.model.DetectionResult
+import scanner.service.detector.model.PersonalDataType
 
 class EmailDetector : DataPatternDetector {
 

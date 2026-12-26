@@ -1,6 +1,6 @@
-package scanner.detection.detector
+package scanner.service.detector
 
-import scanner.detection.model.DetectionResult
+import scanner.service.detector.model.DetectionResult
 
 interface DataPatternDetector {
     fun detect(text: String): List<DetectionResult>

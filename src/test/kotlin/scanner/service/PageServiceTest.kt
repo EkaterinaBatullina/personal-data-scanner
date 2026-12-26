@@ -6,9 +6,9 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
-import scanner.detection.PersonalDataDetector
-import scanner.detection.model.DetectionResult
-import scanner.detection.model.PersonalDataType
+import scanner.service.detector.PersonalDataDetector
+import scanner.service.detector.model.DetectionResult
+import scanner.service.detector.model.PersonalDataType
 
 class PageServiceTest {
 

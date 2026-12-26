@@ -1,8 +1,8 @@
-package scanner.crawler
+package scanner.service.crawler
 
 import org.springframework.stereotype.Component
 import scanner.configuration.property.CrawlerProperties
-import scanner.fetcher.PageFetcher
+import scanner.service.fetcher.PageFetcher
 import scanner.model.CrawledPage
 import scanner.service.DomService
 import scanner.service.PageService

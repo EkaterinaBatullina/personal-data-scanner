@@ -1,4 +1,4 @@
-package scanner.fetcher
+package scanner.service.fetcher
 
 import scanner.model.CrawledPage
 

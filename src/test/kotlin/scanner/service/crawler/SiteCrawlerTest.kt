@@ -1,4 +1,4 @@
-package scanner.crawler
+package scanner.service.crawler
 
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -7,9 +7,9 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import scanner.configuration.property.CrawlerProperties
-import scanner.detection.model.DetectionResult
-import scanner.detection.model.PersonalDataType
-import scanner.fetcher.PageFetcher
+import scanner.service.detector.model.DetectionResult
+import scanner.service.detector.model.PersonalDataType
+import scanner.service.fetcher.PageFetcher
 import scanner.model.CrawledPage
 import scanner.service.DomService
 import scanner.service.PageService

@@ -1,4 +1,4 @@
-package scanner.validator
+package scanner.util.validator
 
 import scanner.model.PageResponse
 

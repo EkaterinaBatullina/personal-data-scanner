@@ -2,7 +2,7 @@ package scanner.service
 
 import org.jsoup.Jsoup
 import org.springframework.stereotype.Service
-import scanner.detection.PersonalDataDetector
+import scanner.service.detector.PersonalDataDetector
 import scanner.model.ExtractedContent
 
 @Service

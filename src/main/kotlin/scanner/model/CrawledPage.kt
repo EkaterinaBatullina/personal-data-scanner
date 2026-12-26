@@ -1,6 +1,6 @@
 package scanner.model
 
-import scanner.detection.model.DetectionResult
+import scanner.service.detector.model.DetectionResult
 import java.net.URI
 
 data class CrawledPage(

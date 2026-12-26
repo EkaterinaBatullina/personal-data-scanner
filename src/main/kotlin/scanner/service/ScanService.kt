@@ -3,8 +3,8 @@ package scanner.service
 import org.springframework.stereotype.Service
 import scanner.controller.model.response.CrawledPageResponse
 import scanner.controller.model.response.ScanResponse
-import scanner.crawler.SiteCrawler
-import scanner.validator.UrlValidator
+import scanner.service.crawler.SiteCrawler
+import scanner.util.validator.UrlValidator
 
 @Service
 class ScanService(

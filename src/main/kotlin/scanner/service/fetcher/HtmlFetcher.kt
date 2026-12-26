@@ -1,12 +1,12 @@
-package scanner.fetcher
+package scanner.service.fetcher
 
 import org.jsoup.Jsoup
 import org.springframework.stereotype.Component
 import scanner.client.PageRestClient
 import scanner.model.CrawledPage
-import scanner.validator.HostValidator
-import scanner.validator.PageValidator
-import scanner.validator.UrlValidator
+import scanner.util.validator.HostValidator
+import scanner.util.validator.PageValidator
+import scanner.util.validator.UrlValidator
 
 /**
  * Максимальное количество перенаправлений — 5.

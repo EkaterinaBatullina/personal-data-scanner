@@ -1,4 +1,4 @@
-package scanner.detection.model
+package scanner.service.detector.model
 
 enum class PersonalDataType {
     EMAIL,

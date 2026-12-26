@@ -1,13 +1,9 @@
-package scanner.detection
+package scanner.service.detector
 
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import scanner.detection.detector.EmailDetector
-import scanner.detection.detector.PassportDetector
-import scanner.detection.detector.PhoneDetector
-import scanner.detection.detector.SnilsDetector
-import scanner.detection.model.PersonalDataType
+import scanner.service.detector.model.PersonalDataType
 
 class PersonalDataDetectorTest {
 
