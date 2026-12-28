@@ -1,20 +1,25 @@
 package scanner.ml.initials
 
 class InitialsDetector {
-
+    /*
+        Шаблон фамилии
+        - Начинается с заглавной
+        - Далее строчные буквы
+        - Допускает дефисные части
+    */
     private val surnamePattern =
         """[А-ЯЁ][а-яё]+(?:-[А-ЯЁ]?[а-яё]+)*"""
 
-    // Иванов И. И.
-    // Иванов И.И.
-    // Иванов И.
+    /*
+        Первый вариант расположения инициалов после фамилии
+    */
     private val surnameFirstRegex = Regex(
         """(?<![\p{L}])(?<surname>$surnamePattern)\s+(?<initials>(?:[А-ЯЁ]\s*\.\s*){1,2})(?![\p{L}])"""
     )
 
-    // И. И. Иванов
-    // И.И. Иванов
-    // И. Иванов
+    /*
+        Второй вариант расположения инициалов перед фамилией
+    */
     private val initialsFirstRegex = Regex(
         """(?<![\p{L}])(?<initials>(?:[А-ЯЁ]\s*\.\s*){1,2})(?<surname>$surnamePattern)(?![\p{L}])"""
     )
