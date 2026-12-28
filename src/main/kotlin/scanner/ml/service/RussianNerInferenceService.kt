@@ -9,7 +9,7 @@ import jakarta.annotation.PostConstruct
 import jakarta.annotation.PreDestroy
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Service
-import scanner.ml.decoder.BioLabelDecoder
+import scanner.ml.decoder.BioulLabelDecoder
 import scanner.ml.model.NerEntity
 import scanner.ml.model.NerLabel
 import scanner.ml.model.NerTokenPrediction
@@ -17,19 +17,16 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
+private const val MODEL_PATH = "models/russian-ner/model.onnx"
+private const val TOKENIZER_PATH = "models/russian-ner/tokenizer.json"
+private const val CONFIG_PATH = "models/russian-ner/config.json"
+private const val MAX_SEQUENCE_LENGTH = 512
+
 @Service
 class RussianNerInferenceService(
     private val objectMapper: ObjectMapper,
-    private val decoder: BioLabelDecoder
+    private val decoder: BioulLabelDecoder
 ) {
-
-    companion object {
-        private const val MODEL_PATH = "models/russian-ner/model.onnx"
-        private const val TOKENIZER_PATH = "models/russian-ner/tokenizer.json"
-        private const val CONFIG_PATH = "models/russian-ner/config.json"
-
-        private const val MAX_SEQUENCE_LENGTH = 512
-    }
 
     private val environment: OrtEnvironment = OrtEnvironment.getEnvironment()
 
@@ -41,6 +38,13 @@ class RussianNerInferenceService(
 
     @PostConstruct
     fun initialize() {
+        /*
+            Создается временная директория для файлов модели на диске
+            Копируются model.onnx и tokenizer.json из ресурсов приложения в эту папку
+            loadLabels() читает id2label из config.json и преобразует значения в объекты NerLabel
+            environment.createSession() загружает ONNX-модель и создаёт сессию для выполнения инференса
+            HuggingFaceTokenizer.newInstance() создаёт объект токенизатора на основе файла tokenizer.json
+         */
         val directory = Files.createTempDirectory("russian-ner-")
         temporaryDirectory = directory
 
@@ -75,16 +79,29 @@ class RussianNerInferenceService(
                     "${encoding.tokens.size} tokens, maximum is $MAX_SEQUENCE_LENGTH"
         }
 
+        /*
+            На вход нейросети 3 тензора
+            Первый - числовые представления токенов
+         */
         val inputIds = OnnxTensor.createTensor(
             environment,
             arrayOf(encoding.ids)
         )
 
+        /*
+            Второй - маска внимания для анализа контекста
+            0 будут помечаться технические вхождения, а 1 смысловые токены
+         */
         val attentionMask = OnnxTensor.createTensor(
             environment,
             arrayOf(encoding.attentionMask)
         )
 
+        /*
+            Третий - к какому сегменту относится токен
+            У нас сегмент один / не разбиваем текст на сегменты условные вопрос/ответы
+            Поэтому будет из нулей состоять
+         */
         val tokenTypeIds = OnnxTensor.createTensor(
             environment,
             arrayOf(encoding.typeIds)
@@ -99,6 +116,9 @@ class RussianNerInferenceService(
 
             session.run(inputs).use { result ->
                 @Suppress("UNCHECKED_CAST")
+                /*
+                    Получаем выходной тензор
+                */
                 val logits = (result[0] as OnnxTensor).value
                         as Array<Array<FloatArray>>
 
@@ -108,9 +128,13 @@ class RussianNerInferenceService(
                     val span = encoding.charTokenSpans[tokenIndex]
                         ?: return@mapIndexedNotNull null
 
+                    /*
+                        Берем первый текст [0] - а он у нас и есть один
+                        И по индексу оценку нужному токену, затем выбираем из 34 классов
+                        Лейбл с наивысшей оценкой
+                    */
                     val scores = logits[0][tokenIndex]
                     val predictedClass = scores.indices.maxBy { scores[it] }
-
                     val label = labels[predictedClass]
 
                     NerTokenPrediction(
@@ -122,6 +146,10 @@ class RussianNerInferenceService(
                     )
                 }
 
+                /*
+                    Предполагается 1 вызов метода
+                    В рамках одного обработанного одного текста
+                 */
                 return decoder.decode(text, tokenPredictions)
             }
         } finally {

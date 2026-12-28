@@ -7,9 +7,9 @@ import scanner.ml.model.NerEntityType
 import scanner.ml.model.NerLabel
 import scanner.ml.model.NerTokenPrediction
 
-class BioLabelDecoderTest {
+class BioulLabelDecoderTest {
 
-    private val decoder = BioLabelDecoder()
+    private val decoder = BioulLabelDecoder()
 
     @Test
     fun `should return empty list for empty predictions`() {
