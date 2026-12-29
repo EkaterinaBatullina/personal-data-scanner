@@ -7,14 +7,12 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
-import scanner.ml.initials.InitialsDetector
-import scanner.ml.service.RussianNerInferenceService
+import scanner.ml.service.NerInferenceService
 import scanner.service.detector.model.PersonalDataType
 
 class PersonalDataDetectorTest {
 
-    private val nerService = mockk<RussianNerInferenceService>()
-    private val initialsDetector = InitialsDetector()
+    private val nerService = mockk<NerInferenceService>()
 
     private val detector = PersonalDataDetector(
         detectors = listOf(
@@ -22,7 +20,6 @@ class PersonalDataDetectorTest {
             PhoneDetector(),
             SnilsDetector(),
             PassportDetector(),
-            PersonNameDetector(nerService, initialsDetector),
         )
     )
 
