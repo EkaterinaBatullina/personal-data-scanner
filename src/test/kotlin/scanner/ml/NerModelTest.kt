@@ -4,7 +4,7 @@ import ai.onnxruntime.OrtEnvironment
 import org.junit.jupiter.api.Test
 import java.nio.file.Paths
 
-class RussianNerModelTest {
+class NerModelTest {
 
     @Test
     fun `should load ONNX model`() {

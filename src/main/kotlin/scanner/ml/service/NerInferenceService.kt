@@ -23,7 +23,7 @@ private const val CONFIG_PATH = "models/russian-ner/config.json"
 private const val MAX_SEQUENCE_LENGTH = 512
 
 @Service
-class RussianNerInferenceService(
+class NerInferenceService(
     private val objectMapper: ObjectMapper,
     private val decoder: BioulLabelDecoder
 ) {

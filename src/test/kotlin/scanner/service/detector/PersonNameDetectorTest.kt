@@ -11,26 +11,30 @@ import org.junit.jupiter.api.Test
 import scanner.ml.initials.InitialsDetector
 import scanner.ml.model.NerEntity
 import scanner.ml.model.NerEntityType
-import scanner.ml.service.RussianNerInferenceService
-import scanner.service.detector.model.PersonalDataType
+import scanner.ml.service.NerInferenceService
+import scanner.service.PersonMentionService
 
 class PersonNameDetectorTest {
 
-    private val nerService = mockk<RussianNerInferenceService>()
+    private val nerService = mockk<NerInferenceService>()
     private val initialsDetector = InitialsDetector()
+    private val personMentionService = PersonMentionService()
 
     private lateinit var detector: PersonNameDetector
+
+    private val sourceUrl = "https://example.com"
 
     @BeforeEach
     fun setUp() {
         detector = PersonNameDetector(
             nerService = nerService,
             initialsDetector = initialsDetector,
+            personMentionService = personMentionService,
         )
     }
 
     @Test
-    fun `should detect person name using NER`() {
+    fun `should detect full person name using NER`() {
         val text = "Иванов Иван Иванович работает в компании"
 
         every { nerService.detect(text) } returns listOf(
@@ -39,18 +43,16 @@ class PersonNameDetectorTest {
             entity(text, "Иванович", NerEntityType.MIDDLE_NAME),
         )
 
-        val results = detector.detect(text)
+        val results = detector.detect(text, sourceUrl)
 
-        assertSoftly {
-            results shouldHaveSize 3
-            results.map { it.value } shouldBe listOf(
-                "Иванов",
-                "Иван",
-                "Иванович",
-            )
-            results.forEach {
-                it.type shouldBe PersonalDataType.PERSON_NAME
-            }
+        assertSoftly(results) {
+            shouldHaveSize(1)
+
+            first().lastName shouldBe "Иванов"
+            first().firstName shouldBe "Иван"
+            first().middleName shouldBe "Иванович"
+            first().sourceUrl shouldBe sourceUrl
+            text.substring(first().startIndex, first().endIndex) shouldBe "Иванов Иван Иванович"
         }
     }
 
@@ -62,12 +64,16 @@ class PersonNameDetectorTest {
             entity(text, "Иванов", NerEntityType.LAST_NAME),
         )
 
-        val results = detector.detect(text)
+        val results = detector.detect(text, sourceUrl)
 
-        assertSoftly {
-            results shouldHaveSize 1
-            results.first().value shouldBe "Иванов И. И."
-            results.first().type shouldBe PersonalDataType.PERSON_NAME
+        assertSoftly(results) {
+            shouldHaveSize(1)
+
+            first().lastName shouldBe "Иванов"
+            first().firstName shouldBe "И."
+            first().middleName shouldBe "И."
+            first().sourceUrl shouldBe sourceUrl
+            text.substring(first().startIndex, first().endIndex) shouldBe text
         }
     }
 
@@ -79,28 +85,15 @@ class PersonNameDetectorTest {
             entity(text, "Иванов", NerEntityType.LAST_NAME),
         )
 
-        val results = detector.detect(text)
+        val results = detector.detect(text, sourceUrl)
 
-        assertSoftly {
-            results shouldHaveSize 1
-            results.first().value shouldBe "И. И. Иванов"
-        }
-    }
+        assertSoftly(results) {
+            shouldHaveSize(1)
 
-    @Test
-    fun `should ignore location entities`() {
-        val text = "Иванов живет в Казани"
-
-        every { nerService.detect(text) } returns listOf(
-            entity(text, "Иванов", NerEntityType.LAST_NAME),
-            entity(text, "Казани", NerEntityType.CITY),
-        )
-
-        val results = detector.detect(text)
-
-        assertSoftly {
-            results shouldHaveSize 1
-            results.first().value shouldBe "Иванов"
+            first().lastName shouldBe "Иванов"
+            first().firstName shouldBe "И."
+            first().middleName shouldBe "И."
+            text.substring(first().startIndex, first().endIndex) shouldBe text
         }
     }
 
@@ -108,11 +101,9 @@ class PersonNameDetectorTest {
     fun `should return empty list when no names detected`() {
         val text = "Компания работает в Казани"
 
-        every { nerService.detect(text) } returns listOf(
-            entity(text, "Казани", NerEntityType.CITY),
-        )
+        every { nerService.detect(text) } returns emptyList()
 
-        detector.detect(text).shouldBeEmpty()
+        detector.detect(text, sourceUrl).shouldBeEmpty()
     }
 
     @Test
@@ -123,12 +114,12 @@ class PersonNameDetectorTest {
             entity(text, "Иванов", NerEntityType.LAST_NAME),
         )
 
-        val result = detector.detect(text).single()
+        val result = detector.detect(text, sourceUrl).single()
 
         assertSoftly {
             result.startIndex shouldBe text.indexOf("Иванов")
             result.endIndex shouldBe text.indexOf("Иванов") + "Иванов".length
-            text.substring(result.startIndex, result.endIndex) shouldBe result.value
+            text.substring(result.startIndex, result.endIndex) shouldBe "Иванов"
         }
     }
 

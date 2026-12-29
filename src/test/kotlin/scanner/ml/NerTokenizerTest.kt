@@ -5,7 +5,7 @@ import ai.djl.huggingface.tokenizers.HuggingFaceTokenizer
 import org.junit.jupiter.api.Test
 import java.nio.file.Paths
 
-class RussianNerTokenizerTest {
+class NerTokenizerTest {
 
     @Test
     fun `should tokenize Russian text`() {

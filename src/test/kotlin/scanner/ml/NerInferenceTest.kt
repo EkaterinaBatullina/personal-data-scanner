@@ -4,7 +4,7 @@ import ai.djl.huggingface.tokenizers.HuggingFaceTokenizer
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import org.junit.jupiter.api.Test
-import scanner.ml.decoder.BioLabelDecoder
+import scanner.ml.decoder.BioulLabelDecoder
 import scanner.ml.metrics.NerMetricsCalculator
 import scanner.ml.model.NerEntity
 import scanner.ml.model.NerLabel
@@ -12,7 +12,7 @@ import scanner.ml.model.NerTokenPrediction
 import scanner.ml.testcase.RussianNerTestCases
 import java.nio.file.Paths
 
-class RussianNerInferenceTest {
+class NerInferenceTest {
 
     private val labels = listOf(
         "B-FIRST_NAME",   // 0
@@ -51,7 +51,7 @@ class RussianNerInferenceTest {
         "B-LAST_NAME"     // 33
     )
 
-    private val decoder = BioLabelDecoder()
+    private val decoder = BioulLabelDecoder()
 
     @Test
     fun `should run inference and decode all diagnostic test cases`() {
