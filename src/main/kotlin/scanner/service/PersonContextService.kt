@@ -1,4 +1,3 @@
-
 package scanner.service
 
 import org.springframework.stereotype.Service
@@ -9,48 +8,91 @@ import scanner.service.detector.model.DetectionResult
 
 @Service
 class PersonContextService {
+    /*
+        Метод обогащения модели обнаруженных людей
 
+        На вход даем:
+        - исходный текст страницы (для контекста и понимания наличия связи между сущностями)
+        - список сущностей, модель которых будет обогащена обнаруженными сведениями
+        - детектции: результат работы детекторов (почта/телефон/снилс/паспорт) для обогащения сущности
+
+        Возврат - обогащенные сущности
+     */
     fun enrich(
         text: String,
         personMentions: List<PersonMention>,
         detections: List<DetectionResult>,
     ): List<PersonMention> {
+        /*
+            Пересмотрим
+
+            Для будущей задачи сопоставления не только с детекциями
+            но и контекстными словами условными должностями выходить сразу рано
+         */
         if (personMentions.isEmpty() || detections.isEmpty()) {
             return personMentions
         }
 
         val sentences = splitSentences(text)
-        val personalDataDetections = detections.filterNot {
-            it.type.name == "PERSON_NAME"
-        }
 
-        val informationByPerson =
-            mutableMapOf<Int, MutableList<ContextInformation>>()
+        /*
+            Накапливаем информацию в виде моделей по сущности человека
+         */
+        val informationByPerson = mutableMapOf<Int, MutableList<ContextInformation>>()
 
-        personalDataDetections.forEach { detection ->
+        /*
+            Идем по детекциям
+            Ищем предложение его содержащее
+         */
+        detections.forEach { detection ->
             val sentence = sentences.firstOrNull {
                 detection.startIndex >= it.startIndex &&
                         detection.endIndex <= it.endIndex
+                /*
+                    Выход из цикла для детекции с неустановленным предложением
+                 */
             } ?: return@forEach
 
+            /*
+                Поиск связанных с детекцией людей
+
+                Перебираем сущности обнаруженных на странице
+             */
             val relatedPeople = personMentions.indices.filter { personIndex ->
                 hasExplicitRelation(
                     sentence = sentence,
                     person = personMentions[personIndex],
                     detection = detection,
+                    /*
+                        Учет влияния остальнх сущностей
+                        Выявление неоднозначной связи с детекцией
+                     */
                     otherPeople = personMentions.filterIndexed { index, _ ->
                         index != personIndex
                     },
                 )
             }
 
-            // Не пытаемся угадать владельца, если основание неоднозначно.
+            /*
+                Связь не устанавливается:
+                 - Не нашлось связанных людей
+                 - Нашлось более одного - какой из сущностей сопоставить неизвестно
+
+                 Условно
+                 Иванов Иван Иванович и Петров Пётр Петрович.
+                 Контактный телефон: +79991234567.
+
+                 Явной связи нет
+             */
             if (relatedPeople.size != 1) {
                 return@forEach
             }
 
             val personIndex = relatedPeople.single()
 
+            /*
+                Добавление информации в карту
+             */
             informationByPerson
                 .getOrPut(personIndex) { mutableListOf() }
                 .add(
@@ -59,18 +101,20 @@ class PersonContextService {
                         startIndex = detection.startIndex,
                         endIndex = detection.endIndex,
                         type = ContextInformationType.PERSONAL_DATA,
+                        personalDataType = detection.type,
                     )
                 )
         }
 
+        /*
+            Обработали все детекции, имеем карту модели человека и списка информации по нему
+            Формируем возврат обогащенных сущностей
+         */
         return personMentions.mapIndexed { index, person ->
             val newInformation = informationByPerson[index].orEmpty()
 
             person.copy(
                 information = (person.information + newInformation)
-                    .distinctBy {
-                        Triple(it.startIndex, it.endIndex, it.type)
-                    }
                     .sortedBy { it.startIndex }
             )
         }

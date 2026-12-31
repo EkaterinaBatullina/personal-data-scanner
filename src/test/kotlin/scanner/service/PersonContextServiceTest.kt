@@ -374,6 +374,98 @@ class PersonContextServiceTest {
         }
     }
 
+    @Test
+    fun `should associate email with person in a long paragraph`() {
+        val text = """
+        Иванов Иван Иванович работает в компании с 2020 года
+        и занимает должность руководителя отдела разработки.
+        Он отвечает за развитие внутренних платформ и координацию команды.
+        Контактная информация: почта Иванова — ivanov@company.ru.
+    """.trimIndent()
+
+        val ivanov = personMention(
+            text = text,
+            lastName = "Иванов",
+            firstName = "Иван",
+            middleName = "Иванович",
+        )
+        val detection = detection(
+            text,
+            "ivanov@company.ru",
+            PersonalDataType.EMAIL,
+        )
+
+        val result = service.enrich(text, listOf(ivanov), listOf(detection))
+
+        assertSoftly(result.single()) {
+            information shouldHaveSize 1
+            information.single().value shouldBe "ivanov@company.ru"
+        }
+    }
+
+    @Test
+    fun `should associate data with correct people in multiple paragraphs`() {
+        val text = """
+        Иванов Иван Иванович руководит отделом разработки.
+        Почта Иванова: ivanov@company.ru.
+
+        Петров Петр Петрович работает руководителем отдела аналитики.
+        Почта Петрова: petrov@company.ru.
+    """.trimIndent()
+
+        val ivanov = personMention(
+            text = text,
+            lastName = "Иванов",
+            firstName = "Иван",
+            middleName = "Иванович",
+        )
+        val petrov = personMention(
+            text = text,
+            lastName = "Петров",
+            firstName = "Петр",
+            middleName = "Петрович",
+        )
+        val detections = listOf(
+            detection(text, "ivanov@company.ru", PersonalDataType.EMAIL),
+            detection(text, "petrov@company.ru", PersonalDataType.EMAIL),
+        )
+
+        val result = service.enrich(text, listOf(ivanov, petrov), detections)
+
+        assertSoftly {
+            result shouldHaveSize 2
+            result[0].information.map { it.value } shouldBe listOf("ivanov@company.ru")
+            result[1].information.map { it.value } shouldBe listOf("petrov@company.ru")
+        }
+    }
+
+    @Test
+    fun `should not associate data with person from previous paragraph without explicit relation`() {
+        val text = """
+        Иванов Иван Иванович руководит отделом разработки.
+
+        Контактная информация: ivanov@company.ru.
+    """.trimIndent()
+
+        val ivanov = personMention(
+            text = text,
+            lastName = "Иванов",
+            firstName = "Иван",
+            middleName = "Иванович",
+        )
+        val detection = detection(
+            text,
+            "ivanov@company.ru",
+            PersonalDataType.EMAIL,
+        )
+
+        val result = service.enrich(text, listOf(ivanov), listOf(detection))
+
+        assertSoftly(result.single()) {
+            information.shouldBeEmpty()
+        }
+    }
+
     private fun personMention(
         text: String,
         lastName: String? = null,
