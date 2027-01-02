@@ -15,7 +15,7 @@ class EmploymentStatusDetector : DataPatternDetector {
             RegexOption.IGNORE_CASE,
         ),
         Regex(
-            """(?<![\p{L}\p{N}])бывш(?:ий|ая|ее|ие)\s+(?:сотрудник|работник)(?![\p{L}\p{N}])""",
+            """(?<![\p{L}\p{N}])бывш(?:ий|ая|ее|ие)\s+(?:сотрудник|сотрудница|работник|работница)(?![\p{L}\p{N}])""",
             RegexOption.IGNORE_CASE,
         ),
         Regex(

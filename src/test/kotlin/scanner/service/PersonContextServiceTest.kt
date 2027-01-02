@@ -432,4 +432,38 @@ class PersonContextServiceTest {
             )
         }
     }
+
+    @Test
+    fun `should associate employment status as employment information`() {
+        val person = person(
+            lastName = "Иванов",
+            firstName = "Иван",
+            startIndex = 0,
+            endIndex = 11,
+        )
+
+        val result = personContextService.enrich(
+            personMentions = listOf(person),
+            detections = listOf(
+                detection(
+                    value = "уволен",
+                    startIndex = 30,
+                    endIndex = 36,
+                    type = PersonalDataType.EMPLOYMENT_STATUS,
+                ),
+            ),
+        )
+
+        assertSoftly(result.first().information) {
+            shouldHaveSize(1)
+
+            first() shouldBe ContextInformation(
+                value = "уволен",
+                startIndex = 30,
+                endIndex = 36,
+                type = ContextInformationType.EMPLOYMENT_INFORMATION,
+                personalDataType = null,
+            )
+        }
+    }
 }

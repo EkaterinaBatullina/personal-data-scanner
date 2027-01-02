@@ -1,9 +1,11 @@
 package scanner.service.detector
 
 import io.kotest.assertions.assertSoftly
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import scanner.service.detector.model.DetectionResult
 import scanner.service.detector.model.PersonalDataType
 
 class EmploymentStatusDetectorTest {
@@ -157,6 +159,73 @@ class EmploymentStatusDetectorTest {
     @Test
     fun `should return empty list when no indicators found`() {
         val text = "Иванов Иван Иванович — руководитель отдела."
+
+        detector.detect(text) shouldBe emptyList()
+    }
+
+    @Test
+    fun `should detect former female employee`() {
+        val result = detector.detect("Иванова Анна — бывшая сотрудница компании.")
+
+        result shouldContainExactly listOf(
+            DetectionResult(
+                type = PersonalDataType.EMPLOYMENT_STATUS,
+                value = "бывшая сотрудница",
+                startIndex = 15,
+                endIndex = 32,
+            ),
+        )
+    }
+
+    @Test
+    fun `should detect suspension from duties`() {
+        val result = detector.detect("Иванов Иван временно отстранён от работы.")
+
+        result shouldContainExactly listOf(
+            DetectionResult(
+                type = PersonalDataType.EMPLOYMENT_STATUS,
+                value = "временно отстранён от работы",
+                startIndex = 12,
+                endIndex = 40,
+            ),
+        )
+    }
+
+    @Test
+    fun `should detect dismissal in different grammatical forms`() {
+        val text = "Сотрудника уволили, Иванова уволена, Петров уволен."
+
+        val result = detector.detect(text)
+
+        result.map { it.value } shouldContainExactly listOf(
+            "уволили",
+            "уволена",
+            "уволен",
+        )
+    }
+
+    @Test
+    fun `should detect termination of work in different grammatical forms`() {
+        val text = "Иванов прекратил работу, Петрова прекратила свою работу."
+
+        val result = detector.detect(text)
+
+        result.map { it.value } shouldContainExactly listOf(
+            "прекратил работу",
+            "прекратила свою работу",
+        )
+    }
+
+    @Test
+    fun `should not detect employment status inside another word`() {
+        val text = "Слово неуволен не должно считаться совпадением."
+
+        detector.detect(text) shouldBe emptyList()
+    }
+
+    @Test
+    fun `should not detect partial word matches`() {
+        val text = "Увольнениев организации не завершено."
 
         detector.detect(text) shouldBe emptyList()
     }
