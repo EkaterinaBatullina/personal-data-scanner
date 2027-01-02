@@ -6,4 +6,5 @@ enum class PersonalDataType {
     SNILS,
     PASSPORT,
     PERSON_NAME,
+    EMPLOYMENT_STATUS,
 }
