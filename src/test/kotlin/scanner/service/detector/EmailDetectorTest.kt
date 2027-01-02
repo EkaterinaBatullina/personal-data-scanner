@@ -4,7 +4,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 import scanner.service.detector.EmailDetector
 
 class EmailDetectorTest {
@@ -19,7 +19,7 @@ class EmailDetectorTest {
         assertSoftly {
             result shouldHaveSize 1
             result[0].value shouldBe "support@example.com"
-            result[0].type shouldBe PersonalDataType.EMAIL
+            result[0].type shouldBe DetectionType.EMAIL
 
             val detection = result.single()
             detection.startIndex shouldBe 14
@@ -38,7 +38,7 @@ class EmailDetectorTest {
             result shouldHaveSize 2
             result[0].value shouldBe "first@example.com"
             result[1].value shouldBe "second@example.org"
-            result.all { it.type == PersonalDataType.EMAIL } shouldBe true
+            result.all { it.type == DetectionType.EMAIL } shouldBe true
         }
     }
 

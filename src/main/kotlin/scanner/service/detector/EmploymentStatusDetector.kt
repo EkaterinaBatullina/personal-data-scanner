@@ -1,7 +1,7 @@
 package scanner.service.detector
 
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class EmploymentStatusDetector : DataPatternDetector {
 
@@ -33,7 +33,7 @@ class EmploymentStatusDetector : DataPatternDetector {
             .flatMap { regex ->
                 regex.findAll(text).map { match ->
                     DetectionResult(
-                        type = PersonalDataType.EMPLOYMENT_STATUS,
+                        type = DetectionType.EMPLOYMENT_STATUS,
                         value = match.value,
                         startIndex = match.range.first,
                         endIndex = match.range.last + 1,

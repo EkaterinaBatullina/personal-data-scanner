@@ -8,7 +8,7 @@ import scanner.model.ContextInformation
 import scanner.model.ContextInformationType
 import scanner.model.PersonMention
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class PersonContextServiceTest {
 
@@ -36,7 +36,7 @@ class PersonContextServiceTest {
         value: String,
         startIndex: Int,
         endIndex: Int,
-        type: PersonalDataType = PersonalDataType.EMAIL,
+        type: DetectionType = DetectionType.EMAIL,
     ) = DetectionResult(
         type = type,
         value = value,
@@ -48,13 +48,13 @@ class PersonContextServiceTest {
         value: String,
         startIndex: Int,
         endIndex: Int,
-        personalDataType: PersonalDataType = PersonalDataType.EMAIL,
+        detectionType: DetectionType = DetectionType.EMAIL,
     ) = ContextInformation(
         value = value,
         startIndex = startIndex,
         endIndex = endIndex,
         type = ContextInformationType.PERSONAL_DATA,
-        personalDataType = personalDataType,
+        detectionType = detectionType,
     )
 
     @Test
@@ -103,7 +103,7 @@ class PersonContextServiceTest {
 
         val detections = listOf(
             detection("ivan@example.com", 30, 46),
-            detection("+79991234567", 60, 72, PersonalDataType.PHONE),
+            detection("+79991234567", 60, 72, DetectionType.PHONE),
         )
 
         val result = personContextService.enrich(
@@ -119,7 +119,7 @@ class PersonContextServiceTest {
             )
 
             this[1] shouldBe contextInformation(
-                "+79991234567", 60, 72, PersonalDataType.PHONE,
+                "+79991234567", 60, 72, DetectionType.PHONE,
             )
         }
     }
@@ -225,7 +225,7 @@ class PersonContextServiceTest {
             startIndex = 15,
             endIndex = 34,
             type = ContextInformationType.EMPLOYMENT_INFORMATION,
-            personalDataType = null,
+            detectionType = null,
         )
 
         val person = person(
@@ -261,7 +261,7 @@ class PersonContextServiceTest {
             startIndex = 40,
             endIndex = 59,
             type = ContextInformationType.EMPLOYMENT_INFORMATION,
-            personalDataType = null,
+            detectionType = null,
         )
 
         val person = person(
@@ -345,7 +345,7 @@ class PersonContextServiceTest {
 
         val detections = listOf(
             detection("ivan@example.com", 20, 36),
-            detection("+79991234567", 37, 49, PersonalDataType.PHONE),
+            detection("+79991234567", 37, 49, DetectionType.PHONE),
             detection("petr@example.com", 70, 86),
         )
 
@@ -375,7 +375,7 @@ class PersonContextServiceTest {
 
         val detections = listOf(
             detection("ivan@example.com", 20, 36),
-            detection("+79991234567", 20, 32, PersonalDataType.PHONE),
+            detection("+79991234567", 20, 32, DetectionType.PHONE),
         )
 
         val result = personContextService.enrich(
@@ -449,7 +449,7 @@ class PersonContextServiceTest {
                     value = "уволен",
                     startIndex = 30,
                     endIndex = 36,
-                    type = PersonalDataType.EMPLOYMENT_STATUS,
+                    type = DetectionType.EMPLOYMENT_STATUS,
                 ),
             ),
         )
@@ -462,7 +462,7 @@ class PersonContextServiceTest {
                 startIndex = 30,
                 endIndex = 36,
                 type = ContextInformationType.EMPLOYMENT_INFORMATION,
-                personalDataType = null,
+                detectionType = null,
             )
         }
     }

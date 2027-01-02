@@ -4,7 +4,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 import scanner.service.detector.SnilsDetector
 
 class SnilsDetectorTest {
@@ -20,7 +20,7 @@ class SnilsDetectorTest {
         assertSoftly {
             result shouldHaveSize 1
             result.single().value shouldBe "112-233-445 95"
-            result.single().type shouldBe PersonalDataType.SNILS
+            result.single().type shouldBe DetectionType.SNILS
         }
     }
 

@@ -12,7 +12,7 @@ import scanner.model.ExtractedContent
 import scanner.service.DomService
 import scanner.service.PageService
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 import scanner.service.fetcher.PageFetcher
 import java.net.URI
 
@@ -86,7 +86,7 @@ class SiteCrawlerTest {
 
         val detections = listOf(
             DetectionResult(
-                type = PersonalDataType.EMAIL,
+                type = DetectionType.EMAIL,
                 value = "user@example.com",
                 startIndex = 9,
                 endIndex = 25,

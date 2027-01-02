@@ -1,6 +1,6 @@
 package scanner.service.detector.model
 
-enum class PersonalDataType {
+enum class DetectionType {
     EMAIL,
     PHONE,
     SNILS,

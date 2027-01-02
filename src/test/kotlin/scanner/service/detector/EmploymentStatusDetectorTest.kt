@@ -6,7 +6,7 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class EmploymentStatusDetectorTest {
 
@@ -20,7 +20,7 @@ class EmploymentStatusDetectorTest {
 
         assertSoftly(results) {
             shouldHaveSize(1)
-            first().type shouldBe PersonalDataType.EMPLOYMENT_STATUS
+            first().type shouldBe DetectionType.EMPLOYMENT_STATUS
             first().value shouldBe "уволен"
         }
     }
@@ -142,7 +142,7 @@ class EmploymentStatusDetectorTest {
         assertSoftly(result) {
             value shouldBe "уволен"
             text.substring(startIndex, endIndex) shouldBe value
-            type shouldBe PersonalDataType.EMPLOYMENT_STATUS
+            type shouldBe DetectionType.EMPLOYMENT_STATUS
         }
     }
 
@@ -169,7 +169,7 @@ class EmploymentStatusDetectorTest {
 
         result shouldContainExactly listOf(
             DetectionResult(
-                type = PersonalDataType.EMPLOYMENT_STATUS,
+                type = DetectionType.EMPLOYMENT_STATUS,
                 value = "бывшая сотрудница",
                 startIndex = 15,
                 endIndex = 32,
@@ -183,7 +183,7 @@ class EmploymentStatusDetectorTest {
 
         result shouldContainExactly listOf(
             DetectionResult(
-                type = PersonalDataType.EMPLOYMENT_STATUS,
+                type = DetectionType.EMPLOYMENT_STATUS,
                 value = "временно отстранён от работы",
                 startIndex = 12,
                 endIndex = 40,

@@ -1,7 +1,7 @@
 package scanner.service.detector
 
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class EmailDetector : DataPatternDetector {
 
@@ -12,7 +12,7 @@ class EmailDetector : DataPatternDetector {
     override fun detect(text: String): List<DetectionResult> {
         return emailRegex.findAll(text).map { match ->
             DetectionResult(
-                type = PersonalDataType.EMAIL,
+                type = DetectionType.EMAIL,
                 value = match.value,
                 startIndex = match.range.first,
                 endIndex = match.range.last + 1

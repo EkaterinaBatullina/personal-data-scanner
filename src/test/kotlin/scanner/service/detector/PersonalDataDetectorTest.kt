@@ -8,7 +8,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import scanner.ml.service.NerInferenceService
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class PersonalDataDetectorTest {
 
@@ -40,10 +40,10 @@ class PersonalDataDetectorTest {
         assertSoftly {
             result shouldHaveSize 4
             result.map { it.type } shouldBe listOf(
-                PersonalDataType.EMAIL,
-                PersonalDataType.PHONE,
-                PersonalDataType.SNILS,
-                PersonalDataType.PASSPORT,
+                DetectionType.EMAIL,
+                DetectionType.PHONE,
+                DetectionType.SNILS,
+                DetectionType.PASSPORT,
             )
         }
     }
@@ -112,7 +112,7 @@ class PersonalDataDetectorTest {
         assertSoftly {
             result shouldHaveSize 3
             result.map { it.type }.toSet() shouldBe
-                    setOf(PersonalDataType.PERSON_NAME)
+                    setOf(DetectionType.PERSON_NAME)
             result.map { it.value } shouldBe
                     listOf("Иванов", "Иван", "Иванович")
         }

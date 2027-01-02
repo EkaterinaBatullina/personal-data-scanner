@@ -1,7 +1,7 @@
 package scanner.service.detector
 
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class PhoneDetector : DataPatternDetector {
 
@@ -12,7 +12,7 @@ class PhoneDetector : DataPatternDetector {
     override fun detect(text: String): List<DetectionResult> {
         return phoneRegex.findAll(text).map { match ->
             DetectionResult(
-                type = PersonalDataType.PHONE,
+                type = DetectionType.PHONE,
                 value = match.value,
                 startIndex = match.range.first,
                 endIndex = match.range.last + 1

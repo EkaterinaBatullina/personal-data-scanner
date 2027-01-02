@@ -5,7 +5,7 @@ import scanner.model.ContextInformation
 import scanner.model.ContextInformationType
 import scanner.model.PersonMention
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 @Service
 class PersonContextService {
@@ -59,14 +59,14 @@ class PersonContextService {
                         startIndex = detection.startIndex,
                         endIndex = detection.endIndex,
                         type = when (detection.type) {
-                            PersonalDataType.EMPLOYMENT_STATUS ->
+                            DetectionType.EMPLOYMENT_STATUS ->
                                 ContextInformationType.EMPLOYMENT_INFORMATION
 
                             else ->
                                 ContextInformationType.PERSONAL_DATA
                         },
-                        personalDataType = detection.type.takeIf {
-                            it != PersonalDataType.EMPLOYMENT_STATUS
+                        detectionType = detection.type.takeIf {
+                            it != DetectionType.EMPLOYMENT_STATUS
                         },
                     )
                 )

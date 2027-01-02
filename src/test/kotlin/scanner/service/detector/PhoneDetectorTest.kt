@@ -4,7 +4,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 import scanner.service.detector.PhoneDetector
 
 class PhoneDetectorTest {
@@ -19,7 +19,7 @@ class PhoneDetectorTest {
         assertSoftly {
             result shouldHaveSize 1
             result.single().value shouldBe "+7 999 123-45-67"
-            result.single().type shouldBe PersonalDataType.PHONE
+            result.single().type shouldBe DetectionType.PHONE
         }
     }
 

@@ -8,7 +8,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import scanner.service.detector.PersonalDataDetector
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class PageServiceTest {
 
@@ -27,7 +27,7 @@ class PageServiceTest {
 
         val expected = listOf(
             DetectionResult(
-                type = PersonalDataType.EMAIL,
+                type = DetectionType.EMAIL,
                 value = "user@example.com",
                 startIndex = 9,
                 endIndex = 25,

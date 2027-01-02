@@ -1,7 +1,7 @@
 package scanner.service.detector
 
 import scanner.service.detector.model.DetectionResult
-import scanner.service.detector.model.PersonalDataType
+import scanner.service.detector.model.DetectionType
 
 class SnilsDetector : DataPatternDetector {
 
@@ -14,7 +14,7 @@ class SnilsDetector : DataPatternDetector {
             .filter { isValidSnils(it.value) }
             .map { match ->
                 DetectionResult(
-                    type = PersonalDataType.SNILS,
+                    type = DetectionType.SNILS,
                     value = match.value,
                     startIndex = match.range.first,
                     endIndex = match.range.last + 1
